@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Quebra-Cabeça Kids - Super Fácil</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:'Nunito',sans-serif;background:#3a6078;color:#fff;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;height:100dvh}
+.screen.active{display:flex}
+#menu{background:#f7f0dc}
+.top{background:#2c3e50;padding:22px 20px 36px}
+.back{width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:#c77a9e}
+.top h1{color:#fff;font-size:1.7rem;font-weight:900;margin-top:10px}
+.top p{color:#d0d8e0;font-size:.95rem;margin-top:6px;max-width:300px}
+.avatar{width:100px;height:100px;background:#fff;border-radius:50%;margin:-50px auto 0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.avatar-inner{width:80px;height:80px;background:#ff9f1c;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px}
+.body{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:28px;background:#f7f0dc}
+.label{color:#f5a623;font-size:1.9rem;font-weight:900;margin-bottom:14px}
+.modes{display:flex;gap:12px;margin-bottom:24px}
+.mode{padding:10px 20px;border-radius:12px;background:#fff;color:#333;font-weight:800;cursor:pointer;border:3px solid transparent}
+.mode.active{border-color:#f5a623;background:#fff7e6}
+.play{background:#f5a623;color:#fff;border:none;padding:14px 56px;border-radius:14px;font-size:1.4rem;font-weight:900;box-shadow:0 5px 0 #d8870f;cursor:pointer;margin-top:20px}
+
+#game{background:#3a6078}
+.header{padding:12px 14px 4px;display:flex;align-items:center;flex-shrink:0;justify-content:space-between}
+.level-info{color:#fff;font-weight:800;background:rgba(0,0,0,.2);padding:6px 14px;border-radius:20px;font-size:.9rem}
+.board-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:0 16px;min-height:0}
+.puzzle{width:min(84vw,340px);aspect-ratio:1;background:#1e2f3d;border-radius:18px;padding:10px;display:grid;gap:8px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.tile{background:#fff;border-radius:10px;display:flex;align-items:flex-end;justify-content:flex-start;padding:8px;font-size:1.7rem;font-weight:900;color:#2c3e50;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s}
+.tile:active{transform:scale(.96)}
+.tile.empty{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)}
+.tile::before{content:'';position:absolute;inset:0;opacity:.95}
+.tile.c1::before{background:radial-gradient(circle at 70% 25%,#ff6b6b 0 38%,transparent 39%)}
+.tile.c2::before{background:linear-gradient(135deg,#ff9f43 0 45%,#ffd166 46% 100%)}
+.tile.c3::before{background:linear-gradient(45deg,#ff9f43 0 50%,transparent 51%)}
+.tile span{position:relative;z-index:2}
+.bottom{display:flex;justify-content:center;gap:12px;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,.15),transparent);flex-shrink:0;flex-wrap:wrap}
+.bbtn{background:#f5a623;color:#fff;border:none;padding12px 18px;border-radius:12px;font-weight:800;cursor:pointer;font-size:.9rem;box-shadow:0 4px 0 #d8870f}
+.bbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #d8870f}
+.bbtn.secondary{background:#5a7a92;box-shadow:0 4px 0 #3a5a72}
+.win{position:absolute;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:10;padding:20px;text-align:center}
+.win.show{display:flex}
+.win h2{font-size:2rem;color:#ffd700}
+</style>
+</head>
+<body>
+<div id="menu" class="screen active">
+  <div class="top">
+    <div class="back">‹</div>
+    <h1>QUEBRA-CABEÇA KIDS</h1>
+    <p>Super fácil! Fase 1 tem só 2 movimentos.</p>
+  </div>
+  <div class="avatar"><div class="avatar-inner">🧩</div></div>
+  <div class="body">
+    <div class="label" id="modeLabel">FÁCIL 3x3</div>
+    <div class="modes">
+      <div class="mode active" data-s="3">3x3</div>
+      <div class="mode" data-s="4">4x4</div>
+    </div>
+    <button class="play" onclick="start()">JOGAR</button>
+  </div>
+</div>
+
+<div id="game" class="screen">
+  <div class="header"><div class="back" onclick="menu()">‹</div><div class="level-info" id="levelInfo">Fase 1 - 2 movimentos</div></div>
+  <div class="board-wrap"><div class="puzzle" id="puzzle"></div></div>
+  <div class="bottom">
+    <button class="bbtn" onclick="shuffle()">Embaralhar</button>
+    <button class="bbtn" onclick="solveHint()">Dica</button>
+    <button class="bbtn secondary" onclick="skip()">Pular</button>
+  </div>
+  <div class="win" id="win"><h2>Parabéns!</h2><p id="winTxt"></p><button class="play" onclick="nextLevel()">Próxima Fase</button></div>
+</div>
+
+<script>
+let size=3, board=[], empty={}, level=1;
+document.querySelectorAll('.mode').forEach(m=>m.onclick=()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));m.classList.add('active');size=parseInt(m.dataset.s);document.getElementById('modeLabel').textContent=m.textContent==='3x3'?'FÁCIL 3x3':'MÉDIO 4x4'});
+
+function menu(){document.getElementById('game').classList.remove('active');document.getElementById('menu').classList.add('active')}
+function start(){level=1;startGame()}
+function startGame(){
+  document.getElementById('menu').classList.remove('active');
+  document.getElementById('game').classList.add('active');
+  document.getElementById('win').classList.remove('show');
+  init();shuffle();render();updateInfo();
+}
+function init(){board=[];let n=1;for(let y=0;y<size;y++){board[y]=[];for(let x=0;x<size;x++){board[y][x]=n<(size*size)?n++:0}}empty={x:size-1,y:size-1}}
+function render(){const p=document.getElementById('puzzle');p.innerHTML='';p.style.gridTemplateColumns=`repeat(${size},1fr)`;for(let y=0;y<size;y++)for(let x=0;x<size;x++){const v=board[y][x];const d=document.createElement('div');d.className='tile'+(v===0?' empty':' c'+((v%3)+1));if(v!==0){d.innerHTML=`<span>${v}</span>`;d.onclick=()=>move(x,y)}p.appendChild(d)}}
+function move(x,y){const dx=Math.abs(x-empty.x),dy=Math.abs(y-empty.y);if((dx===1&&dy===0)||(dx===0&&dy===1)){board[empty.y][empty.x]=board[y][x];board[y][x]=0;empty={x,y};render();check()}}
+function shuffle(){
+  // SUPER FÁCIL: fase 1=2 movimentos, fase2=3, fase3=4...
+  const moves = Math.min(2 + (level-1), 12);
+  document.getElementById('levelInfo').textContent = `Fase ${level} - ${moves} movimentos`;
+  for(let i=0;i<moves;i++){const opts=[];const {x,y}=empty;if(x>0)opts.push({x:x-1,y});if(x<size-1)opts.push({x:x+1,y});if(y>0)opts.push({x,y:y-1});if(y<size-1)opts.push({x,y:y+1});const m=opts[Math.floor(Math.random()*opts.length)];board[y][x]=board[m.y][m.x];board[m.y][m.x]=0;empty=m}
+}
+function check(){let n=1;for(let y=0;y<size;y++)for(let x=0;x<size;x++){if(y===size-1&&x===size-1){if(board[y][x]!==0)return}else if(board[y][x]!==n++)return}document.getElementById('winTxt').textContent=`Você completou a fase ${level}!`;document.getElementById('win').classList.add('show')}
+function nextLevel(){level++;if(level===4&&size===3){size=4;alert('Agora vamos para o 4x4!')}startGame()}
+function solveHint(){
+  // Dica inteligente: move uma peça que está fora do lugar
+  const {x,y}=empty;const opts=[];if(x>0)opts.push({x:x-1,y});if(x<size-1)opts.push({x:x+1,y});if(y>0)opts.push({x,y:y-1});if(y<size-1)opts.push({x,y:y+1});
+  // tenta achar movimento que aproxima
+  for(const m of opts){const val=board[m.y][m.x];const targetPos=val-1;const tx=targetPos%size,ty=Math.floor(targetPos/size);const distNow=Math.abs(m.x-tx)+Math.abs(m.y-ty);const distAfter=Math.abs(empty.x-tx)+Math.abs(empty.y-ty);if(distAfter<distNow){move(m.x,m.y);return}}
+  if(opts.length)move(opts[0].x,opts[0].y);
+}
+function skip(){if(confirm('Pular esta fase?')){nextLevel()}}
+function updateInfo(){}
+</script>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;var a=target.closest?target.closest("a[href]"):null;if(!a||!a.href||!/^https?:\/\//.test(a.href))return;if(a.href.replace(/#.*$/,"")===loc)return;var productId=extractProductId(target)||extractProductId(a);if(!productId)return;e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*")},true)})();</script></body>
+</html>
